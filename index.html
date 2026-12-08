@@ -76,10 +76,11 @@ footer{text-align:center;color:var(--mut);font-size:13px;padding:10px 18px 30px}
 </main>
 <footer>Cali~Ice Protein México · el pago se confirma por WhatsApp</footer>
 
-<script type="application/json" id="dist">{"mario-xqro":{"nombre":"Mario","codigo":"MARIO-XQRO","suc":"QRO","recoge":""},"joseig-cdmx":{"nombre":"José Ignacio","codigo":"JOSEIG-CDMX","suc":"CDMX","recoge":""},"paulin-z627":{"nombre":"Paulina Benitez","codigo":"PAULIN-Z627","suc":"CDMX","recoge":""},"caliice-demo":{"nombre":"Cali Ice Demo","codigo":"CALIICE.DEMO","suc":"CDMX","recoge":"Dirección de ejemplo (distribuidor demo)"}}</script>
+<script type="application/json" id="dist">{"mariomira":{"nombre":"Mario","codigo":"MARIOMIRA","suc":"QRO","recoge":""},"ayudamedicamx":{"nombre":"José Ignacio","codigo":"AYUDAMEDICAMX","suc":"CDMX","recoge":""},"nutripau":{"nombre":"Paulina Benitez Salas Porras","codigo":"NUTRIPAU","suc":"CDMX","recoge":"Pestalozzi 1204, Del Valle"},"caliice-demo":{"nombre":"Cali Ice Demo","codigo":"CALIICE.DEMO","suc":"CDMX","recoge":"Dirección de ejemplo (distribuidor demo)"}}</script>
 <script>
 {
 const WA={CDMX:'4461114183',QRO:'4428777044'};
+const SB='https://vfgcejjuophapesjzhpj.supabase.co',SBK='sb_publishable_UKIXP1-u3Hl-uHrr9FTe1Q_wU4P4jdA';let MSG='',SENT='';
 const SUC={CDMX:'Ciudad de México',QRO:'Querétaro'};
 const SABORES=[['mango','Mango','#ffb703'],['mango-chamoy','Mango Chamoy','#c2410c'],['sandia','Sandía','#f2545b'],['sandia-chile','Sandía Chile Limón','#c62828']];
 const TRAMOS=[[51,70],[26,75],[10,80],[1,90]];const ENVIO=200,MIN_ENVIO=1000;
@@ -88,6 +89,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mxn=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN',maximumFractionDigits:0}).format(n);
 const q={};let modo='dom',suc='CDMX',d=null;
+fetch(SB+'/rest/v1/rpc/tienda_dist',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:'{}'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&j.dist&&typeof j.dist==='object'){Object.assign(DIST,j.dist);readHash()}}).catch(()=>{});
 function readHash(){const h=location.hash.replace('#','').toLowerCase();d=DIST[h]||null;if(d){suc=d.suc||'CDMX';$('#who').textContent='Con '+d.nombre}else $('#who').textContent='CDMX y Querétaro';if(!(d&&d.recoge)&&modo==='rec')modo='dom';opts();calc()}
 function prods(){$('#prods').innerHTML=SABORES.map(([k,n,c])=>`<div class="prod"><b><span class="dot" style="background:${c}"></span>${n}</b><div class="step"><button type="button" data-k="${k}" data-d="-1" aria-label="Quitar ${n}">−</button><output id="q-${k}">0</output><button type="button" data-k="${k}" data-d="1" aria-label="Agregar ${n}">+</button></div></div>`).join('')}
 function opts(){const o=[`<label class="opt"><input type="radio" name="m" value="dom"${modo==='dom'?' checked':''}><span><b>A domicilio</b><br><small>Envío $200 si tu pedido es menor a $1,000; gratis desde $1,000. Te la llevamos a tu dirección en ${d?SUC[suc]:`<select id="suc" aria-label="Ciudad" style="border:0;background:none;font-weight:700;color:inherit">${Object.entries(SUC).map(([k,l])=>`<option value="${k}"${suc===k?' selected':''}>${l}</option>`).join('')}</select>`}.</small></span></label>`];
@@ -100,11 +102,12 @@ function calc(){
   const falta=!pz?'Elige al menos una paleta.':!nom?'Escribe tu nombre.':tel.length!==10?'Escribe tu WhatsApp a 10 dígitos.':modo==='dom'&&!dir?'Escribe tu dirección de entrega.':'';
   $('#warn').textContent=falta;
   const lines=['¡Hola! Quiero hacer un pedido de Cali~Ice Protein.',d?`Código: ${d.codigo}`:'', '',...SABORES.filter(([k])=>q[k]).map(([k,n])=>`${q[k]}× ${n}`),`${pz} paletas · ${mxn(sub)} (${mxn(pr)} c/u)`,modo==='dom'?`Envío: ${env?mxn(env):'gratis'}`:'',`Total: ${mxn(tot)}`,'',modo==='dom'?`Entrega a domicilio: ${dir}`:`Recojo con ${d?d.nombre:''}: ${d?d.recoge:''}`,$('#fec').value?`Fecha preferida: ${$('#fec').value}`:'',`Nombre: ${nom}`,`WhatsApp: ${tel}`,$('#not').value.trim()?`Notas: ${$('#not').value.trim()}`:''].filter((l,i,a)=>l!==''||(a[i-1]!==''&&i>0));
-  const a=$('#send');a.href=`https://wa.me/52${WA[suc]}?text=${encodeURIComponent(lines.join('\n'))}`;a.setAttribute('aria-disabled',falta?'true':'false');
+  MSG=lines.join('\n');const a=$('#send');a.href=`https://wa.me/52${WA[suc]}?text=${encodeURIComponent(lines.join('\n'))}`;a.setAttribute('aria-disabled',falta?'true':'false');
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k;q[k]=Math.max(0,(q[k]||0)+ +b.dataset.d);$('#q-'+k).textContent=q[k];calc()}});
 document.addEventListener('change',e=>{if(e.target.name==='m'){modo=e.target.value;$('#dirL').hidden=modo!=='dom';calc()}if(e.target.id==='suc'){suc=e.target.value;calc()}});
 document.addEventListener('input',calc);
+$('#send').addEventListener('click',()=>{if($('#send').getAttribute('aria-disabled')==='true'||!MSG||MSG===SENT)return;SENT=MSG;fetch(SB+'/rest/v1/pedidos_web',{method:'POST',keepalive:true,headers:{apikey:SBK,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({data:{texto:MSG,suc,ts:Date.now()}})}).catch(()=>{SENT=''})});
 window.addEventListener('hashchange',readHash);
 prods();readHash();
 }
